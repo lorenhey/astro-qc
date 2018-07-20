@@ -1,8 +1,16 @@
 [project]
 name = "astro-qc"
 version = "0.1.0"
-description = "Add your description here"
+description = "Quality control infrastructure for astronomical FITS data"
 readme = "README.md"
+license = { file = "LICENSE" }
+classifiers = [
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+]
 requires-python = ">=3.12"
 dependencies = [
     "astropy>=8.0.1",
@@ -30,4 +38,3 @@ dev = [
 
 [project.scripts]
 astro-qc = "astro_qc.cli.main:app"
-
