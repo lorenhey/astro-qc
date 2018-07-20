@@ -105,8 +105,8 @@ class ScienceProfiles {
   static PROFILES = {
     deep_sky: {
       id: "deep_sky",
-      name: "Astrofotografía de Espacio Profundo (DSO)",
-      description: "Balance óptimo entre FWHM moderado, baja elipticidad y máxima relación señal/ruido en cielo oscuro.",
+      name: "Espacio profundo (DSO)",
+      description: "Equilibrio entre FWHM moderado, baja elipticidad y relación señal/ruido en cielo oscuro.",
       rules: {
         fwhmArcsecMax: 2.8,
         ellipticityMax: 0.16,
@@ -117,8 +117,8 @@ class ScienceProfiles {
     },
     photometry: {
       id: "photometry",
-      name: "Fotometría de Precisión (Tránsitos & Variables)",
-      description: "Tolerancia estricta a saturación, alta estabilidad de flujo y fondo homogéneo para fotometría milimagnitud.",
+      name: "Fotometría diferencial (tránsitos y variables)",
+      description: "Tolerancia estricta a saturación, estabilidad de flujo y fondo homogéneo para fotometría precisa.",
       rules: {
         fwhmArcsecMax: 3.5,
         ellipticityMax: 0.22,
@@ -129,8 +129,8 @@ class ScienceProfiles {
     },
     astrometry: {
       id: "astrometry",
-      name: "Astrometría & Seguimiento (Asteroides & NEOs)",
-      description: "Exigencia crítica de simetría estelar (elipticidad mínima) para evitar corrimientos sistemáticos de centroide.",
+      name: "Astrometría y seguimiento (asteroides / NEO)",
+      description: "Exigencia estricta de simetría estelar (elipticidad baja) para reducir sesgos sistemáticos de centroide.",
       rules: {
         fwhmArcsecMax: 2.4,
         ellipticityMax: 0.10,
@@ -141,8 +141,8 @@ class ScienceProfiles {
     },
     lucky_imaging: {
       id: "lucky_imaging",
-      name: "Alta Resolución / Lucky Imaging (Planetaria)",
-      description: "Selección implacable de los mejores subframes con FWHM ultra-fino para congelar la turbulencia seeing.",
+      name: "Alta resolución / Lucky Imaging",
+      description: "Umbral estricto de FWHM para conservar únicamente exposiciones con mínima degradación por seeing.",
       rules: {
         fwhmArcsecMax: 1.8,
         ellipticityMax: 0.12,
@@ -185,18 +185,20 @@ class ScienceProfiles {
     let bgGrade = "PASS";
     if (frameMetrics.backgroundAdu > r.backgroundAduMax * 1.4) {
       bgGrade = "REJECT";
-      issues.push(`Cielo demasiado brillante o paso de nubes (${frameMetrics.backgroundAdu} ADU)`);
+      issues.push(`Fondo excesivo (${frameMetrics.backgroundAdu} > ${Math.round(r.backgroundAduMax * 1.4)} ADU)`);
     } else if (frameMetrics.backgroundAdu > r.backgroundAduMax) {
       bgGrade = "WARNING";
+      issues.push(`Fondo elevado (${frameMetrics.backgroundAdu} > ${r.backgroundAduMax} ADU)`);
     }
 
     // SNR
     let snrGrade = "PASS";
     if (frameMetrics.snr < r.snrMin * 0.7) {
       snrGrade = "REJECT";
-      issues.push(`Señal/Ruido insuficiente (SNR ${frameMetrics.snr.toFixed(1)} < ${r.snrMin})`);
+      issues.push(`SNR insuficiente (${frameMetrics.snr.toFixed(1)} < ${r.snrMin})`);
     } else if (frameMetrics.snr < r.snrMin) {
       snrGrade = "WARNING";
+      issues.push(`SNR marginal (${frameMetrics.snr.toFixed(1)} < ${r.snrMin})`);
     }
 
     // Veredicto final
