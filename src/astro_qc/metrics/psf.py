@@ -1,3 +1,5 @@
+"""Métricas de PSF (FWHM y elipticidad mediana con photutils) / PSF metrics (median FWHM and ellipticity via photutils)."""
+
 import numpy as np
 from astropy.stats import sigma_clipped_stats
 from photutils.detection import DAOStarFinder
@@ -21,7 +23,7 @@ def measure_psf(data: np.ndarray, source_file: str, hdu: int = 0) -> list[Metric
             value=None,
             definition=MetricDefinition(
                 id="image.psf.fwhm_median",
-                description="Median FWHM of detected sources",
+                description="FWHM mediano de las fuentes detectadas / Median FWHM of detected sources",
                 unit="pixels",
                 algorithm="daostarfinder",
                 version="1.0"
@@ -53,7 +55,7 @@ def measure_psf(data: np.ndarray, source_file: str, hdu: int = 0) -> list[Metric
         value=fwhm_med,
         definition=MetricDefinition(
             id="image.psf.fwhm_median",
-            description="Median FWHM of detected sources",
+            description="FWHM mediano de las fuentes detectadas / Median FWHM of detected sources",
             unit="pixels",
             algorithm="image_moments",
             version="1.0"
@@ -67,7 +69,7 @@ def measure_psf(data: np.ndarray, source_file: str, hdu: int = 0) -> list[Metric
         value=ellipticity_med,
         definition=MetricDefinition(
             id="image.psf.ellipticity_median",
-            description="Median ellipticity (1 - b/a) of sources",
+            description="Elipticidad mediana (1 - b/a) de las fuentes / Median ellipticity (1 - b/a) of sources",
             unit="dimensionless",
             algorithm="image_moments",
             version="1.0"

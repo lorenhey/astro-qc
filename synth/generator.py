@@ -1,3 +1,5 @@
+"""Generador de archivos FITS sintéticos para pruebas / Synthetic FITS starfield generator for tests."""
+
 import numpy as np
 from astropy.io import fits
 from astropy.modeling.models import Gaussian2D
@@ -11,7 +13,7 @@ def create_synthetic_starfield(
     fwhm: float = 4.0,
     ellipticity: float = 0.0
 ):
-    """Generate a synthetic FITS file with a starfield."""
+    """Genera un archivo FITS sintético con un campo estelar / Generate a synthetic FITS file with a starfield."""
     
     # Background
     data = np.random.normal(loc=background_mean, scale=background_std, size=shape)
@@ -35,7 +37,7 @@ def create_synthetic_starfield(
     hdu = fits.PrimaryHDU(data)
     
     # Add metadata
-    hdu.header['DATE-OBS'] = '2026-09-15T12:00:00'
+    hdu.header['DATE-OBS'] = '2022-09-15T12:00:00'
     hdu.header['EXPTIME'] = 60.0
     hdu.header['FILTER'] = 'V'
     hdu.header['INSTRUME'] = 'SYNTH-CAM'

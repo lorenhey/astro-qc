@@ -1,3 +1,5 @@
+"""Lectura, hash SHA-256 y verificación de integridad de archivos FITS / FITS reading, SHA-256 hashing, and integrity checks."""
+
 import hashlib
 from typing import Any, Dict, Tuple
 from astropy.io import fits

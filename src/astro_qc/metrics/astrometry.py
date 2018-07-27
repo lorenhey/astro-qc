@@ -1,3 +1,5 @@
+"""Métricas astrométricas y verificación roundtrip de WCS / Astrometric metrics and WCS roundtrip verification."""
+
 from astropy.wcs import WCS
 from astropy.io import fits
 from astro_qc.core.models import MetricResult, MetricDefinition, Provenance
@@ -16,7 +18,7 @@ def measure_astrometry(header: fits.Header, source_file: str, hdu: int = 0) -> l
             value=bool(has_wcs),
             definition=MetricDefinition(
                 id="image.astrometry.has_wcs",
-                description="Whether a valid celestial WCS is present",
+                description="Presencia de un WCS celeste válido / Whether a valid celestial WCS is present",
                 unit="boolean",
                 algorithm="astropy.wcs",
                 version="1.0"
@@ -41,7 +43,7 @@ def measure_astrometry(header: fits.Header, source_file: str, hdu: int = 0) -> l
                 value=float(roundtrip_error),
                 definition=MetricDefinition(
                     id="image.astrometry.wcs_roundtrip_error",
-                    description="Maximum pixel error in a forward-backward WCS transformation at the center",
+                    description="Error máximo en píxeles de una transformación WCS ida y vuelta en el centro / Maximum pixel error in a forward-backward WCS transformation at the center",
                     unit="pixels",
                     algorithm="astropy.wcs.roundtrip",
                     version="1.0"
@@ -55,7 +57,7 @@ def measure_astrometry(header: fits.Header, source_file: str, hdu: int = 0) -> l
             value=False,
             definition=MetricDefinition(
                 id="image.astrometry.has_wcs",
-                description="Whether a valid celestial WCS is present",
+                description="Presencia de un WCS celeste válido / Whether a valid celestial WCS is present",
                 unit="boolean",
                 algorithm="astropy.wcs",
                 version="1.0"

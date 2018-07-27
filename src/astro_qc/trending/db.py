@@ -1,3 +1,5 @@
+"""Persistencia SQLite local para series históricas de QC / Local SQLite persistence for QC trend history."""
+
 import sqlite3
 import json
 from pathlib import Path

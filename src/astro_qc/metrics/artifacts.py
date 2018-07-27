@@ -1,3 +1,5 @@
+"""Métricas de artefactos de imagen (saturación y píxeles no finitos) / Image artifact metrics (saturation and non-finite pixels)."""
+
 import numpy as np
 from astro_qc.core.models import MetricResult, MetricDefinition, Provenance
 
@@ -15,7 +17,7 @@ def measure_artifacts(data: np.ndarray, source_file: str, hdu: int = 0, saturati
         value=fraction_saturated,
         definition=MetricDefinition(
             id="image.artifacts.saturation_fraction",
-            description="Fraction of pixels above saturation level",
+            description="Fracción de píxeles por encima del nivel de saturación / Fraction of pixels above saturation level",
             unit="dimensionless",
             algorithm="threshold_count",
             version="1.0",
@@ -31,7 +33,7 @@ def measure_artifacts(data: np.ndarray, source_file: str, hdu: int = 0, saturati
         value=n_nans / total_pixels if total_pixels > 0 else 0.0,
         definition=MetricDefinition(
             id="image.artifacts.bad_pixel_fraction",
-            description="Fraction of non-finite pixels (NaN/Inf)",
+            description="Fracción de píxeles no finitos (NaN/Inf) / Fraction of non-finite pixels (NaN/Inf)",
             unit="dimensionless",
             algorithm="isfinite",
             version="1.0"

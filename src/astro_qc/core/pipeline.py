@@ -1,3 +1,5 @@
+"""Pipeline principal de análisis de archivos FITS / Core FITS analysis pipeline."""
+
 from pathlib import Path
 from typing import Dict, Any
 

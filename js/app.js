@@ -1,10 +1,254 @@
 /**
  * app.js — Interfaz web local para astro-qc (sin dependencias CDN externas)
+ * / Local web interface for astro-qc (zero external CDN dependencies)
  */
 
 const THEME_STORAGE_KEY = 'astro-qc-theme';
+const LANG_STORAGE_KEY = 'astro-qc-lang';
+
+const I18N = {
+  es: {
+    pageTitle: 'astro-qc — Control de calidad para datos astronómicos',
+    mastheadSub: 'Control de calidad para datos astronómicos · FITS / PSF / MAD / perfiles científicos',
+    themeAria: 'Tema de color',
+    themeSystem: 'Sistema',
+    themeDark: 'Oscuro',
+    themeLight: 'Claro',
+    githubRepo: 'Repositorio GitHub',
+    railAria: 'Índice de secciones',
+    railHeading: 'Índice',
+    navProfile: '1. Perfil y umbrales',
+    navSession: '2. Auditoría de sesión',
+    navTrend: '3. Serie temporal',
+    navPsf: '4. PSF, forma y MAD',
+    navReference: '5. Referencia y CLI',
+    metaVersion: 'Versión',
+    metaEngine: 'Motor web',
+    metaDataset: 'Datos en tabla',
+    metaDatasetVal: 'Muestra sintética (20 exp.)',
+    metaCdn: 'Dependencias CDN',
+    metaCdnVal: 'Ninguna (local)',
+    metaLicense: 'Dominio público',
+    sec1Legend: '1. Perfil científico y umbrales de aceptación',
+    profileLabel: 'Perfil de evaluación',
+    resetBtn: 'Restaurar muestra y umbrales',
+    exportBtn: 'Exportar JSON',
+    ruleFwhmLabel: 'FWHM máx. (")',
+    ruleFwhmHint: 'Rechazo automático > 1.25× umbral.',
+    ruleEllipLabel: 'Elipticidad máx. (e)',
+    ruleEllipHint: 'e = 1 − b/a. Rechazo > 1.30× umbral.',
+    ruleBgLabel: 'Fondo máx. (ADU)',
+    ruleBgHint: 'Rechazo > 1.40× umbral (cirros / Luna).',
+    ruleSnrLabel: 'SNR mín.',
+    ruleSnrHint: 'Rechazo < 0.70× umbral.',
+    sec2Title: '2. Auditoría de sesión (muestra de 20 exposiciones)',
+    sec2Sub: 'Medir primero, juzgar según el perfil activo',
+    sec2Note: 'Serie sintética de referencia (filtro L, 300 s por exposición) para inspeccionar cómo cambia la clasificación <code>PASS</code> / <code>CONDITIONAL</code> / <code>REJECT</code> al modificar el perfil científico o los umbrales. La columna <strong>Peso W<sub>i</sub></strong> es un factor relativo opcional para apilado y no sustituye las métricas individuales.',
+    summaryAria: 'Resumen de la sesión evaluada',
+    statAccepted: 'Aceptadas / Total',
+    statIntegration: 'Integración válida',
+    statMeanFwhm: 'FWHM medio (acept.)',
+    statMeanEllip: 'Elipt. media (acept.)',
+    statGrades: 'Estados (P / C / R)',
+    filterLabel: 'Filtrar por estado:',
+    filterAll: 'Todas las exposiciones',
+    filterPass: 'Solo PASS',
+    filterCond: 'Solo CONDITIONAL',
+    filterReject: 'Solo REJECT',
+    thInc: 'Inc.',
+    thIncTitle: 'Incluir en integración',
+    thExposure: 'Exposición',
+    thTime: 'Hora',
+    thFilter: 'Filtro',
+    thAirmass: 'Airmass',
+    thEllip: 'Elipt. (e)',
+    thBg: 'Fondo (ADU)',
+    thWeight: 'Peso W<sub>i</sub>',
+    thGrade: 'Estado QC',
+    thNotes: 'Observaciones',
+    sec3Title: '3. Serie temporal: FWHM y elipticidad',
+    sec3Sub: 'Evolución de seeing y guiado con líneas de umbral del perfil activo',
+    trendSvgAria: 'Serie temporal de FWHM y elipticidad a lo largo de la sesión',
+    sec3Caption: 'Línea continua: FWHM en segundos de arco (eje izquierdo). Línea punteada: elipticidad <i>e</i> = 1 &minus; <i>b</i>/<i>a</i> (eje derecho). Las horizontales marcan el umbral de advertencia y el límite de rechazo (1.25×) de FWHM del perfil seleccionado.',
+    sec4Title: '4. Modelo analítico de PSF, forma estelar y fondo MAD',
+    sec4Sub: 'Cálculos determinísticos ejecutados con <code>js/qc-engine.js</code>',
+    simSeeingLabel: 'FWHM de referencia (" a 1"/px)',
+    simBetaLabel: 'Exponente Moffat (&beta;)',
+    beta25: '2.5 (alas muy extendidas)',
+    beta35: '3.5 (turbulencia moderada)',
+    beta4765: '4.765 (Kolmogorov clásico)',
+    beta80: '8.0 (próximo a Gaussiano)',
+    psfSvgAria: 'Comparación analítica entre perfil radial Moffat y Gaussiano de igual FWHM',
+    sec4Caption: 'Comparación analítica exacta para <i>I</i><sub>0</sub> = 3500 ADU y fondo <i>B</i> = 500 ADU. A igual FWHM, el perfil Moffat (línea continua) conserva alas más extensas que el Gaussiano (línea punteada), reproduciendo la dispersión atmosférica Kolmogorov.',
+    shapeTitle: 'Forma estelar: elipticidad vs. excentricidad',
+    shapeMajorLabel: 'FWHM mayor <i>a</i> (px)',
+    shapeMinorLabel: 'FWHM menor <i>b</i> (px)',
+    outRatioLabel: 'Relación b/a',
+    outEllipLabel: 'Elipticidad (e)',
+    outEccLabel: 'Excentricidad (&epsilon;)',
+    bgTitle: 'Fondo robusto (MAD) y SNR puntual',
+    bgSamplesLabel: 'Muestra de píxeles de fondo (ADU, separados por coma)',
+    snrPeakLabel: 'Pico <i>I</i><sub>pico</sub> (ADU)',
+    snrGainLabel: 'Ganancia (e<sup>&minus;</sup>/ADU)',
+    snrReadLabel: 'Ruido lectura (e<sup>&minus;</sup>)',
+    outBgMedianLabel: 'Mediana (B)',
+    outBgStdLabel: '&sigma;<sub>robusto</sub>',
+    sec5Title: '5. Referencia matemática y CLI de Python',
+    sec5Sub: 'Definiciones exactas implementadas en el motor web y el paquete FITS',
+    ref1Title: 'Estimador robusto de dispersión de fondo (MAD)',
+    ref1Note: 'Insensible a rayos cósmicos y estrellas saturadas; el factor 1.4826 equipara la escala a la desviación estándar normal.',
+    ref1Formula: '&sigma;<sub>robusto</sub> = 1.4826 &middot; Mediana(|x<sub>i</sub> &minus; Mediana(X)|)',
+    ref2Title: 'Ancho a mitad de altura (FWHM) Gaussiano y Moffat',
+    ref3Title: 'Convención de elipticidad frente a excentricidad',
+    ref3Note: 'Ambas miden elongación con semiejes <i>a</i> &ge; <i>b</i>, pero tienen distinta escala numérica y no deben intercambiarse en reglas.',
+    ref4Title: 'Relación señal/ruido (SNR) puntual',
+    ref4Formula: 'SNR = (I<sub>pico</sub> &minus; B) / &radic;((I<sub>pico</sub> &minus; B)/G + &sigma;<sub>B</sub><sup>2</sup> + (&sigma;<sub>lectura</sub> / G)<sup>2</sup>)',
+    ref5Title: 'Peso relativo opcional de apilado (<i>Stacking Weight</i>)',
+    ref5Note: 'Fórmula transparente y reproducible para ponderación de integración; nunca sustituye la evaluación por métrica individual.',
+    cliSummary: 'Uso del motor Python sobre archivos FITS reales (CLI)',
+    cliNote: 'Esta página ejecuta el módulo analítico de reglas y perfiles en el navegador. Para auditar archivos <code>.fits</code> reales (integridad HDU, checksums, WCS roundtrip, fondo por sigma-clipping, PSF con Photutils y base SQLite de tendencias), usá la CLI Python del repositorio:',
+    footerPrimary: '<strong>astro-qc</strong> — Obra original dedicada al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Public Domain — CC0 1.0 Universal</a> (<a href="LICENSE">texto legal completo</a>).',
+    footerSecondary: 'Las dependencias externas del paquete Python (Astropy, Photutils, SciPy, NumPy, Pydantic, etc.) conservan sus licencias originales.',
+    unknownValue: 'DESCONOCIDO',
+    overrideDefault: 'Podés tildar o destildar manualmente cualquier exposición.',
+    overrideActive: n => `${n} ajuste(s) manual(es) activo(s) sobre la clasificación del perfil.`,
+    emptyFilterRow: g => `No hay exposiciones con estado ${g} bajo el perfil actual.`,
+    manualExcluded: 'Excluida manualmente',
+    manualIncluded: 'Incluida manualmente',
+    manualTitle: 'Modificada manualmente',
+    includeAria: id => `Incluir ${id}`,
+    trendFwhmMax: v => `FWHM máx ${v}"`,
+    trendReject: v => `Rechazo ${v}"`,
+    trendEllipWord: 'Elipticidad',
+    trendYRight: 'Elipticidad (e)',
+    trendXLabel: 'Hora de observación (UTC / local muestra)',
+    psfYTitle: 'Intensidad I(r) [ADU]',
+    psfXLabel: 'Radio desde el centroide r (píxeles)',
+    psfGaussian: s => `Gaussiano (&sigma;=${s})`
+  },
+  en: {
+    pageTitle: 'astro-qc — Quality control for astronomical data',
+    mastheadSub: 'Astronomical data quality control · FITS / PSF / MAD / science profiles',
+    themeAria: 'Color theme',
+    themeSystem: 'System',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    githubRepo: 'GitHub Repository',
+    railAria: 'Section index',
+    railHeading: 'Contents',
+    navProfile: '1. Profile & thresholds',
+    navSession: '2. Session audit',
+    navTrend: '3. Time series',
+    navPsf: '4. PSF, shape & MAD',
+    navReference: '5. Reference & CLI',
+    metaVersion: 'Version',
+    metaEngine: 'Web engine',
+    metaDataset: 'Table dataset',
+    metaDatasetVal: 'Synthetic sample (20 exp.)',
+    metaCdn: 'CDN dependencies',
+    metaCdnVal: 'None (local)',
+    metaLicense: 'Public domain',
+    sec1Legend: '1. Science profile and acceptance thresholds',
+    profileLabel: 'Evaluation profile',
+    resetBtn: 'Reset sample and thresholds',
+    exportBtn: 'Export JSON',
+    ruleFwhmLabel: 'Max FWHM (")',
+    ruleFwhmHint: 'Auto-reject > 1.25× threshold.',
+    ruleEllipLabel: 'Max ellipticity (e)',
+    ruleEllipHint: 'e = 1 − b/a. Reject > 1.30× threshold.',
+    ruleBgLabel: 'Max background (ADU)',
+    ruleBgHint: 'Reject > 1.40× threshold (cirrus / Moon).',
+    ruleSnrLabel: 'Min SNR',
+    ruleSnrHint: 'Reject < 0.70× threshold.',
+    sec2Title: '2. Session audit (20-exposure sample)',
+    sec2Sub: 'Measure first, judge against the active profile',
+    sec2Note: 'Synthetic reference series (L filter, 300 s per exposure) to inspect how the <code>PASS</code> / <code>CONDITIONAL</code> / <code>REJECT</code> classification responds to changes in the science profile or thresholds. The <strong>Weight W<sub>i</sub></strong> column is an optional relative stacking factor and does not replace individual metrics.',
+    summaryAria: 'Evaluated session summary',
+    statAccepted: 'Accepted / Total',
+    statIntegration: 'Valid integration',
+    statMeanFwhm: 'Mean FWHM (accept.)',
+    statMeanEllip: 'Mean ellip. (accept.)',
+    statGrades: 'Grades (P / C / R)',
+    filterLabel: 'Filter by grade:',
+    filterAll: 'All exposures',
+    filterPass: 'PASS only',
+    filterCond: 'CONDITIONAL only',
+    filterReject: 'REJECT only',
+    thInc: 'Inc.',
+    thIncTitle: 'Include in integration',
+    thExposure: 'Exposure',
+    thTime: 'Time',
+    thFilter: 'Filter',
+    thAirmass: 'Airmass',
+    thEllip: 'Ellip. (e)',
+    thBg: 'Background (ADU)',
+    thWeight: 'Weight W<sub>i</sub>',
+    thGrade: 'QC Grade',
+    thNotes: 'Notes',
+    sec3Title: '3. Time series: FWHM and ellipticity',
+    sec3Sub: 'Seeing and guiding evolution with active profile threshold lines',
+    trendSvgAria: 'FWHM and ellipticity time series across the session',
+    sec3Caption: 'Solid line: FWHM in arcseconds (left axis). Dashed line: ellipticity <i>e</i> = 1 &minus; <i>b</i>/<i>a</i> (right axis). Horizontal lines mark the warning threshold and rejection limit (1.25×) for the selected profile&#39;s FWHM.',
+    sec4Title: '4. Analytical PSF model, star shape, and MAD background',
+    sec4Sub: 'Deterministic calculations executed with <code>js/qc-engine.js</code>',
+    simSeeingLabel: 'Reference FWHM (" at 1"/px)',
+    simBetaLabel: 'Moffat exponent (&beta;)',
+    beta25: '2.5 (very extended wings)',
+    beta35: '3.5 (moderate turbulence)',
+    beta4765: '4.765 (classical Kolmogorov)',
+    beta80: '8.0 (near-Gaussian)',
+    psfSvgAria: 'Analytical comparison between Moffat and Gaussian radial profiles of equal FWHM',
+    sec4Caption: 'Exact analytical comparison for <i>I</i><sub>0</sub> = 3500 ADU and background <i>B</i> = 500 ADU. At equal FWHM, the Moffat profile (solid line) retains more extended wings than the Gaussian profile (dashed line), reproducing Kolmogorov atmospheric scattering.',
+    shapeTitle: 'Star shape: ellipticity vs. eccentricity',
+    shapeMajorLabel: 'Major FWHM <i>a</i> (px)',
+    shapeMinorLabel: 'Minor FWHM <i>b</i> (px)',
+    outRatioLabel: 'Axis ratio b/a',
+    outEllipLabel: 'Ellipticity (e)',
+    outEccLabel: 'Eccentricity (&epsilon;)',
+    bgTitle: 'Robust background (MAD) and point-source SNR',
+    bgSamplesLabel: 'Background pixel sample (ADU, comma-separated)',
+    snrPeakLabel: 'Peak <i>I</i><sub>peak</sub> (ADU)',
+    snrGainLabel: 'Gain (e<sup>&minus;</sup>/ADU)',
+    snrReadLabel: 'Read noise (e<sup>&minus;</sup>)',
+    outBgMedianLabel: 'Median (B)',
+    outBgStdLabel: '&sigma;<sub>robust</sub>',
+    sec5Title: '5. Mathematical reference and Python CLI',
+    sec5Sub: 'Exact definitions implemented in the web engine and the FITS package',
+    ref1Title: 'Robust background dispersion estimator (MAD)',
+    ref1Note: 'Insensitive to cosmic rays and saturated stars; the 1.4826 factor matches the scale to the normal standard deviation.',
+    ref1Formula: '&sigma;<sub>robust</sub> = 1.4826 &middot; Median(|x<sub>i</sub> &minus; Median(X)|)',
+    ref2Title: 'Gaussian and Moffat Full Width at Half Maximum (FWHM)',
+    ref3Title: 'Ellipticity vs. eccentricity convention',
+    ref3Note: 'Both measure elongation with semi-axes <i>a</i> &ge; <i>b</i>, but have different numerical scales and must not be swapped in QC rules.',
+    ref4Title: 'Point-source signal-to-noise ratio (SNR)',
+    ref4Formula: 'SNR = (I<sub>peak</sub> &minus; B) / &radic;((I<sub>peak</sub> &minus; B)/G + &sigma;<sub>B</sub><sup>2</sup> + (&sigma;<sub>read</sub> / G)<sup>2</sup>)',
+    ref5Title: 'Optional relative stacking weight',
+    ref5Note: 'Transparent, reproducible formula for integration weighting; it never replaces individual metric evaluation.',
+    cliSummary: 'Using the Python engine on real FITS files (CLI)',
+    cliNote: 'This page runs the analytical rules and profiles module in the browser. To audit real <code>.fits</code> files (HDU integrity, checksums, WCS roundtrip, sigma-clipped background, Photutils PSF, and SQLite trending database), use the repository&#39;s Python CLI:',
+    footerPrimary: '<strong>astro-qc</strong> — Original work dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Public Domain — CC0 1.0 Universal</a> (<a href="LICENSE">full legal text</a>).',
+    footerSecondary: 'External Python package dependencies (Astropy, Photutils, SciPy, NumPy, Pydantic, etc.) retain their original licenses.',
+    unknownValue: 'UNKNOWN',
+    overrideDefault: 'You can manually check or uncheck any exposure.',
+    overrideActive: n => `${n} manual override(s) active over the profile classification.`,
+    emptyFilterRow: g => `No exposures with grade ${g} under the current profile.`,
+    manualExcluded: 'Manually excluded',
+    manualIncluded: 'Manually included',
+    manualTitle: 'Manually overridden',
+    includeAria: id => `Include ${id}`,
+    trendFwhmMax: v => `Max FWHM ${v}"`,
+    trendReject: v => `Reject ${v}"`,
+    trendEllipWord: 'Ellipticity',
+    trendYRight: 'Ellipticity (e)',
+    trendXLabel: 'Observation time (UTC / sample local)',
+    psfYTitle: 'Intensity I(r) [ADU]',
+    psfXLabel: 'Radius from centroid r (pixels)',
+    psfGaussian: s => `Gaussian (&sigma;=${s})`
+  }
+};
 
 // Muestra sintética de referencia: 20 exposiciones de 300 s en filtro L
+// Synthetic reference sample: 20 exposures of 300 s in L filter
 const DEFAULT_SUBFRAMES = [
   { id: "LIGHT_0001", time: "21:15", filter: "L", exp: 300, airmass: 1.55, fwhmArcsec: 2.35, ellipticity: 0.08, backgroundAdu: 820, snr: 34.2 },
   { id: "LIGHT_0002", time: "21:21", filter: "L", exp: 300, airmass: 1.48, fwhmArcsec: 2.28, ellipticity: 0.07, backgroundAdu: 815, snr: 35.5 },
@@ -34,6 +278,12 @@ const INITIAL_PROFILES = JSON.parse(JSON.stringify(ScienceProfiles.PROFILES));
 let sessionSubframes = cloneDefaultSubframes();
 let activeProfileKey = "deep_sky";
 let activeGradeFilter = "ALL";
+let activeLang = "es";
+
+function t(key) {
+  const dict = I18N[activeLang] || I18N.es;
+  return dict[key] !== undefined ? dict[key] : I18N.es[key];
+}
 
 function cloneDefaultSubframes() {
   return DEFAULT_SUBFRAMES.map(f => ({
@@ -47,11 +297,74 @@ document.addEventListener('DOMContentLoaded', () => {
   initThemeToggle();
   initProfileSelector();
   attachEventListeners();
+  initLanguageToggle();
+});
+
+/* ---------------- IDIOMA: ES / EN (ES POR DEFECTO) ---------------- */
+
+function getSavedLang() {
+  try {
+    const val = localStorage.getItem(LANG_STORAGE_KEY);
+    if (val === 'en' || val === 'es') return val;
+  } catch (e) {}
+  return 'es';
+}
+
+function applyLanguage(lang) {
+  activeLang = (lang === 'en') ? 'en' : 'es';
+  document.documentElement.setAttribute('lang', activeLang);
+  document.title = t('pageTitle');
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, activeLang);
+  } catch (e) {}
+
+  document.querySelectorAll('[data-lang-value]').forEach(btn => {
+    const active = btn.getAttribute('data-lang-value') === activeLang;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = t(key);
+    if (typeof val === 'string') el.textContent = val;
+  });
+
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    const val = t(key);
+    if (typeof val === 'string') el.innerHTML = val;
+  });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria');
+    const val = t(key);
+    if (typeof val === 'string') el.setAttribute('aria-label', val);
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    const val = t(key);
+    if (typeof val === 'string') el.setAttribute('title', val);
+  });
+
+  populateProfileOptions();
+  syncProfileInputs();
   recalculateSession();
   updatePsfSection();
   updateShapeCalculator();
   updateBackgroundCalculator();
-});
+}
+
+function initLanguageToggle() {
+  const initial = getSavedLang();
+  applyLanguage(initial);
+
+  document.querySelectorAll('[data-lang-value]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.getAttribute('data-lang-value'));
+    });
+  });
+}
 
 /* ---------------- TEMA: SISTEMA / OSCURO / CLARO ---------------- */
 
@@ -89,12 +402,19 @@ function initThemeToggle() {
 
 /* ---------------- PERFILES Y UMBRALES ---------------- */
 
+function populateProfileOptions() {
+  const sel = document.getElementById('profile-selector');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(ScienceProfiles.PROFILES).map(k => {
+    const text = ScienceProfiles.getProfileText(k, activeLang);
+    return `<option value="${k}" ${k === activeProfileKey ? 'selected' : ''}>${escapeHtml(text.name)}</option>`;
+  }).join('');
+}
+
 function initProfileSelector() {
   const sel = document.getElementById('profile-selector');
   if (!sel) return;
-  sel.innerHTML = Object.keys(ScienceProfiles.PROFILES).map(k => (
-    `<option value="${k}" ${k === activeProfileKey ? 'selected' : ''}>${escapeHtml(ScienceProfiles.PROFILES[k].name)}</option>`
-  )).join('');
+  populateProfileOptions();
 
   sel.addEventListener('change', (e) => {
     activeProfileKey = e.target.value;
@@ -110,7 +430,8 @@ function initProfileSelector() {
 function syncProfileInputs() {
   const prof = ScienceProfiles.PROFILES[activeProfileKey];
   if (!prof) return;
-  document.getElementById('profile-desc').textContent = prof.description;
+  const text = ScienceProfiles.getProfileText(activeProfileKey, activeLang);
+  document.getElementById('profile-desc').textContent = text.description;
   document.getElementById('rule-fwhm-max').value = prof.rules.fwhmArcsecMax;
   document.getElementById('rule-ellip-max').value = prof.rules.ellipticityMax;
   document.getElementById('rule-bg-max').value = prof.rules.backgroundAduMax;
@@ -185,7 +506,7 @@ function recalculateSession() {
   let overrideCount = 0;
 
   sessionSubframes.forEach(frame => {
-    const evalRes = ScienceProfiles.evaluateFrame(frame, activeProfileKey);
+    const evalRes = ScienceProfiles.evaluateFrame(frame, activeProfileKey, activeLang);
     frame.evaluation = evalRes;
     frame.weight = ScienceProfiles.calculateStackWeight(frame, minFwhm, minEllip, maxSnr);
 
@@ -217,15 +538,15 @@ function recalculateSession() {
     document.getElementById('stat-mean-fwhm').textContent = `${meanFwhm.toFixed(2)}"`;
     document.getElementById('stat-mean-ellip').textContent = meanEllip.toFixed(3);
   } else {
-    document.getElementById('stat-mean-fwhm').textContent = 'UNKNOWN';
-    document.getElementById('stat-mean-ellip').textContent = 'UNKNOWN';
+    document.getElementById('stat-mean-fwhm').textContent = t('unknownValue');
+    document.getElementById('stat-mean-ellip').textContent = t('unknownValue');
   }
 
   const overrideEl = document.getElementById('override-status');
   if (overrideEl) {
     overrideEl.textContent = overrideCount > 0
-      ? `${overrideCount} ajuste(s) manual(es) activo(s) sobre la clasificación del perfil.`
-      : 'Podés tildar o destildar manualmente cualquier exposición.';
+      ? t('overrideActive')(overrideCount)
+      : t('overrideDefault');
   }
 
   renderSessionTable();
@@ -255,7 +576,7 @@ function renderSessionTable() {
 
   if (visibleFrames.length === 0) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="12" style="padding: 10px; color: var(--fg-muted);">No hay exposiciones con estado ${escapeHtml(activeGradeFilter)} bajo el perfil actual.</td>`;
+    tr.innerHTML = `<td colspan="12" style="padding: 10px; color: var(--fg-muted);">${escapeHtml(t('emptyFilterRow')(activeGradeFilter))}</td>`;
     tbody.appendChild(tr);
     return;
   }
@@ -267,14 +588,14 @@ function renderSessionTable() {
     const grades = f.evaluation?.grades || {};
     const overall = f.evaluation?.overallGrade || 'PASS';
     const notes = [...(f.evaluation?.issues || [])];
-    if (f.manualOverride === false) notes.push('Excluida manualmente');
-    if (f.manualOverride === true && overall === 'REJECT') notes.push('Incluida manualmente');
+    if (f.manualOverride === false) notes.push(t('manualExcluded'));
+    if (f.manualOverride === true && overall === 'REJECT') notes.push(t('manualIncluded'));
 
-    const manualMarker = f.manualOverride !== null ? '<span class="override-tag" title="Modificada manualmente">[M]</span>' : '';
+    const manualMarker = f.manualOverride !== null ? `<span class="override-tag" title="${escapeHtml(t('manualTitle'))}">[M]</span>` : '';
 
     tr.innerHTML = `
       <td class="col-center">
-        <input type="checkbox" class="frame-toggle" data-idx="${idx}" ${f.accepted ? 'checked' : ''} aria-label="Incluir ${escapeHtml(f.id)}">
+        <input type="checkbox" class="frame-toggle" data-idx="${idx}" ${f.accepted ? 'checked' : ''} aria-label="${escapeHtml(t('includeAria')(f.id))}">
       </td>
       <td class="frame-id">${escapeHtml(f.id)}${manualMarker}</td>
       <td class="num">${escapeHtml(f.time)}</td>
@@ -333,8 +654,8 @@ function renderTrendSvg() {
 
   // Rejilla horizontal (eje FWHM)
   const fwhmTicks = 5;
-  for (let t = 0; t <= fwhmTicks; t++) {
-    const val = fwhmMin + (t / fwhmTicks) * (fwhmMax - fwhmMin);
+  for (let tIdx = 0; tIdx <= fwhmTicks; tIdx++) {
+    const val = fwhmMin + (tIdx / fwhmTicks) * (fwhmMax - fwhmMin);
     const y = yFwhm(val);
     parts.push(`<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" class="svg-grid"/>`);
     parts.push(`<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="svg-label">${val.toFixed(1)}</text>`);
@@ -366,14 +687,14 @@ function renderTrendSvg() {
   const warnY = yFwhm(rules.fwhmArcsecMax);
   if (warnY >= pad.top && warnY <= pad.top + plotH) {
     parts.push(`<line x1="${pad.left}" y1="${warnY.toFixed(1)}" x2="${W - pad.right}" y2="${warnY.toFixed(1)}" class="svg-thresh-warn"/>`);
-    parts.push(`<text x="${W - pad.right - 4}" y="${(warnY - 4).toFixed(1)}" text-anchor="end" class="svg-label">FWHM máx ${rules.fwhmArcsecMax.toFixed(1)}&quot;</text>`);
+    parts.push(`<text x="${W - pad.right - 4}" y="${(warnY - 4).toFixed(1)}" text-anchor="end" class="svg-label">${escapeHtml(t('trendFwhmMax')(rules.fwhmArcsecMax.toFixed(1)))}</text>`);
   }
 
   const rejVal = rules.fwhmArcsecMax * 1.25;
   const rejY = yFwhm(rejVal);
   if (rejY >= pad.top && rejY <= pad.top + plotH) {
     parts.push(`<line x1="${pad.left}" y1="${rejY.toFixed(1)}" x2="${W - pad.right}" y2="${rejY.toFixed(1)}" class="svg-thresh-reject"/>`);
-    parts.push(`<text x="${W - pad.right - 4}" y="${(rejY - 4).toFixed(1)}" text-anchor="end" class="svg-label">Rechazo ${rejVal.toFixed(2)}&quot;</text>`);
+    parts.push(`<text x="${W - pad.right - 4}" y="${(rejY - 4).toFixed(1)}" text-anchor="end" class="svg-label">${escapeHtml(t('trendReject')(rejVal.toFixed(2)))}</text>`);
   }
 
   // Polilíneas
@@ -390,21 +711,21 @@ function renderTrendSvg() {
     const grade = f.evaluation?.overallGrade || 'PASS';
     const ptClass = grade === 'REJECT' ? 'svg-pt-reject' : (grade === 'CONDITIONAL' ? 'svg-pt-warn' : 'svg-pt-pass');
 
-    parts.push(`<rect x="${(x - 2.6).toFixed(1)}" y="${(ye - 2.6).toFixed(1)}" width="5.2" height="5.2" class="svg-pt-ellip"><title>${escapeHtml(f.id)} (${escapeHtml(f.time)}) · Elipticidad e=${f.ellipticity.toFixed(3)}</title></rect>`);
+    parts.push(`<rect x="${(x - 2.6).toFixed(1)}" y="${(ye - 2.6).toFixed(1)}" width="5.2" height="5.2" class="svg-pt-ellip"><title>${escapeHtml(f.id)} (${escapeHtml(f.time)}) · ${escapeHtml(t('trendEllipWord'))} e=${f.ellipticity.toFixed(3)}</title></rect>`);
     parts.push(`<circle cx="${x.toFixed(1)}" cy="${yf.toFixed(1)}" r="3.6" class="${ptClass}"><title>${escapeHtml(f.id)} (${escapeHtml(f.time)}) · FWHM=${f.fwhmArcsec.toFixed(2)}&quot; · e=${f.ellipticity.toFixed(3)} · ${escapeHtml(grade)}</title></circle>`);
   });
 
   // Títulos de ejes y leyenda sobria en cabecera del gráfico
   parts.push(`<text x="${pad.left}" y="16" class="svg-axis-title">FWHM (&quot;)</text>`);
-  parts.push(`<text x="${W - pad.right}" y="16" text-anchor="end" class="svg-axis-title">Elipticidad (e)</text>`);
-  parts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" class="svg-label">Hora de observación (UTC / local muestra)</text>`);
+  parts.push(`<text x="${W - pad.right}" y="16" text-anchor="end" class="svg-axis-title">${escapeHtml(t('trendYRight'))}</text>`);
+  parts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" class="svg-label">${escapeHtml(t('trendXLabel'))}</text>`);
 
   // Leyenda compacta centrada arriba
   const legX = pad.left + 130;
   parts.push(`<line x1="${legX}" y1="12" x2="${legX + 20}" y2="12" class="svg-line-primary"/>`);
   parts.push(`<text x="${legX + 26}" y="16" class="svg-label">FWHM (&quot;)</text>`);
   parts.push(`<line x1="${legX + 108}" y1="12" x2="${legX + 128}" y2="12" class="svg-line-secondary"/>`);
-  parts.push(`<text x="${legX + 134}" y="16" class="svg-label">Elipticidad (e)</text>`);
+  parts.push(`<text x="${legX + 134}" y="16" class="svg-label">${escapeHtml(t('trendYRight'))}</text>`);
 
   svg.innerHTML = parts.join('');
 }
@@ -493,14 +814,14 @@ function renderPsfSvg(fwhm, sigma, alpha, beta) {
   parts.push(`<polyline points="${moffatPts.join(' ')}" class="svg-line-primary"/>`);
 
   // Títulos y leyenda
-  parts.push(`<text x="${pad.left}" y="15" class="svg-axis-title">Intensidad I(r) [ADU]</text>`);
-  parts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" class="svg-label">Radio desde el centroide r (píxeles)</text>`);
+  parts.push(`<text x="${pad.left}" y="15" class="svg-axis-title">${escapeHtml(t('psfYTitle'))}</text>`);
+  parts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" class="svg-label">${escapeHtml(t('psfXLabel'))}</text>`);
 
   const legX = W - pad.right - 340;
   parts.push(`<line x1="${legX}" y1="12" x2="${legX + 22}" y2="12" class="svg-line-primary"/>`);
   parts.push(`<text x="${legX + 28}" y="15" class="svg-label">Moffat (&beta;=${beta})</text>`);
   parts.push(`<line x1="${legX + 160}" y1="12" x2="${legX + 182}" y2="12" class="svg-line-secondary"/>`);
-  parts.push(`<text x="${legX + 188}" y="15" class="svg-label">Gaussiano (&sigma;=${sigma.toFixed(2)})</text>`);
+  parts.push(`<text x="${legX + 188}" y="15" class="svg-label">${t('psfGaussian')(sigma.toFixed(2))}</text>`);
 
   svg.innerHTML = parts.join('');
 }
@@ -509,9 +830,9 @@ function updateShapeCalculator() {
   const a = Number(document.getElementById('shape-major')?.value);
   const b = Number(document.getElementById('shape-minor')?.value);
   if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) {
-    document.getElementById('out-axis-ratio').textContent = 'UNKNOWN';
-    document.getElementById('out-ellipticity').textContent = 'UNKNOWN';
-    document.getElementById('out-eccentricity').textContent = 'UNKNOWN';
+    document.getElementById('out-axis-ratio').textContent = t('unknownValue');
+    document.getElementById('out-ellipticity').textContent = t('unknownValue');
+    document.getElementById('out-eccentricity').textContent = t('unknownValue');
     return;
   }
   const res = PsfEngine.calculateEllipticity(a, b);
@@ -528,10 +849,10 @@ function updateBackgroundCalculator() {
     .filter(n => Number.isFinite(n));
 
   if (values.length === 0) {
-    document.getElementById('out-bg-median').textContent = 'UNKNOWN';
-    document.getElementById('out-bg-mad').textContent = 'UNKNOWN';
-    document.getElementById('out-bg-std').textContent = 'UNKNOWN';
-    document.getElementById('out-snr').textContent = 'UNKNOWN';
+    document.getElementById('out-bg-median').textContent = t('unknownValue');
+    document.getElementById('out-bg-mad').textContent = t('unknownValue');
+    document.getElementById('out-bg-std').textContent = t('unknownValue');
+    document.getElementById('out-snr').textContent = t('unknownValue');
     return;
   }
 
@@ -548,7 +869,7 @@ function updateBackgroundCalculator() {
     const snr = BackgroundEngine.calculateSNR(peak, stats.median, stats.std, gain, readNoise);
     document.getElementById('out-snr').textContent = snr.toFixed(1);
   } else {
-    document.getElementById('out-snr').textContent = 'UNKNOWN';
+    document.getElementById('out-snr').textContent = t('unknownValue');
   }
 }
 
@@ -557,7 +878,7 @@ function updateBackgroundCalculator() {
 function exportQcJson() {
   const accepted = sessionSubframes.filter(f => f.accepted).length;
   const report = {
-    generator: "astro-qc v2.0.0",
+    generator: "astro-qc v0.7.0",
     timestamp: new Date().toISOString(),
     dataset: "synthetic_reference_run_20",
     profile: ScienceProfiles.PROFILES[activeProfileKey],

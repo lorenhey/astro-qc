@@ -1,7 +1,7 @@
 [project]
 name = "astro-qc"
-version = "0.1.0"
-description = "Quality control infrastructure for astronomical FITS data"
+version = "0.7.0"
+description = "Herramienta de control de calidad para archivos FITS astronómicos / Quality control tool for astronomical FITS files"
 readme = "README.md"
 license = { file = "LICENSE" }
 classifiers = [

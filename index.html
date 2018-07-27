@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Control de calidad para datos astronómicos: métricas FITS, PSF FWHM y elipticidad, fondo MAD y perfiles científicos / Astronomical image quality control: FITS metrics, PSF FWHM and ellipticity, MAD background, and science profiles">
   <title>astro-qc — Control de calidad para datos astronómicos</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111111'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cline x1='16' y1='3' x2='16' y2='29' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cline x1='3' y1='16' x2='29' y2='16' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E">
   <script>
     (function () {
-      var saved = null;
-      try { saved = localStorage.getItem('astro-qc-theme'); } catch (e) {}
-      var mode = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
+      var savedTheme = null;
+      var savedLang = null;
+      try { savedTheme = localStorage.getItem('astro-qc-theme'); } catch (e) {}
+      try { savedLang = localStorage.getItem('astro-qc-lang'); } catch (e) {}
+      var mode = (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') ? savedTheme : 'system';
+      var lang = (savedLang === 'en') ? 'en' : 'es';
       document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.setAttribute('lang', lang);
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
@@ -20,39 +25,43 @@
     <header class="masthead">
       <div class="masthead-id">
         <h1 class="masthead-title">astro-qc</h1>
-        <p class="masthead-sub">Control de calidad para datos astronómicos · FITS / PSF / MAD / perfiles científicos</p>
+        <p class="masthead-sub" data-i18n="mastheadSub">Control de calidad para datos astronómicos · FITS / PSF / MAD / perfiles científicos</p>
       </div>
       <div class="masthead-controls">
-        <div class="theme-toggle" role="group" aria-label="Tema de color">
-          <button type="button" data-theme-value="system" aria-pressed="true">Sistema</button>
-          <button type="button" data-theme-value="dark" aria-pressed="false">Oscuro</button>
-          <button type="button" data-theme-value="light" aria-pressed="false">Claro</button>
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang-value="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang-value="en" aria-pressed="false">EN</button>
         </div>
-        <a href="https://github.com/lorenhey/astro-qc" target="_blank" rel="noopener noreferrer">Repositorio GitHub</a>
+        <div class="theme-toggle" role="group" aria-label="Tema de color" data-i18n-aria="themeAria">
+          <button type="button" data-theme-value="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+          <button type="button" data-theme-value="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+        </div>
+        <a href="https://github.com/lorenhey/astro-qc" target="_blank" rel="noopener noreferrer" data-i18n="githubRepo">Repositorio GitHub</a>
       </div>
     </header>
 
     <div class="workspace">
-      <aside class="index-rail" aria-label="Índice de secciones">
-        <p class="rail-heading">Índice</p>
+      <aside class="index-rail" aria-label="Índice de secciones" data-i18n-aria="railAria">
+        <p class="rail-heading" data-i18n="railHeading">Índice</p>
         <ul class="index-list">
-          <li><a href="#sec-profile">1. Perfil y umbrales</a></li>
-          <li><a href="#sec-session">2. Auditoría de sesión</a></li>
-          <li><a href="#sec-trend">3. Serie temporal</a></li>
-          <li><a href="#sec-psf">4. PSF, forma y MAD</a></li>
-          <li><a href="#sec-reference">5. Referencia y CLI</a></li>
+          <li><a href="#sec-profile" data-i18n="navProfile">1. Perfil y umbrales</a></li>
+          <li><a href="#sec-session" data-i18n="navSession">2. Auditoría de sesión</a></li>
+          <li><a href="#sec-trend" data-i18n="navTrend">3. Serie temporal</a></li>
+          <li><a href="#sec-psf" data-i18n="navPsf">4. PSF, forma y MAD</a></li>
+          <li><a href="#sec-reference" data-i18n="navReference">5. Referencia y CLI</a></li>
         </ul>
 
         <dl class="rail-meta">
-          <dt>Versión</dt>
-          <dd>2.0.0</dd>
-          <dt>Motor web</dt>
+          <dt data-i18n="metaVersion">Versión</dt>
+          <dd>0.7.0</dd>
+          <dt data-i18n="metaEngine">Motor web</dt>
           <dd>js/qc-engine.js</dd>
-          <dt>Datos en tabla</dt>
-          <dd>Muestra sintética (20 exp.)</dd>
-          <dt>Dependencias CDN</dt>
-          <dd>Ninguna (local)</dd>
-          <dt>Dominio público</dt>
+          <dt data-i18n="metaDataset">Datos en tabla</dt>
+          <dd data-i18n="metaDatasetVal">Muestra sintética (20 exp.)</dd>
+          <dt data-i18n="metaCdn">Dependencias CDN</dt>
+          <dd data-i18n="metaCdnVal">Ninguna (local)</dd>
+          <dt data-i18n="metaLicense">Dominio público</dt>
           <dd><a href="LICENSE">CC0 1.0 Universal</a></dd>
         </dl>
       </aside>
@@ -61,39 +70,39 @@
         <!-- 1. PERFIL Y UMBRALES -->
         <section id="sec-profile" class="qc-section">
           <fieldset class="control-box">
-            <legend>1. Perfil científico y umbrales de aceptación</legend>
+            <legend data-i18n="sec1Legend">1. Perfil científico y umbrales de aceptación</legend>
             <div class="profile-top">
               <div class="field-group" style="flex: 1 1 320px;">
-                <label for="profile-selector">Perfil de evaluación</label>
+                <label for="profile-selector" data-i18n="profileLabel">Perfil de evaluación</label>
                 <select id="profile-selector"></select>
               </div>
               <div class="actions-row">
-                <button type="button" id="reset-batch-btn" class="btn">Restaurar muestra y umbrales</button>
-                <button type="button" id="export-qc-btn" class="btn btn-primary">Exportar JSON</button>
+                <button type="button" id="reset-batch-btn" class="btn" data-i18n="resetBtn">Restaurar muestra y umbrales</button>
+                <button type="button" id="export-qc-btn" class="btn btn-primary" data-i18n="exportBtn">Exportar JSON</button>
               </div>
             </div>
             <p id="profile-desc" class="note">--</p>
 
             <div class="thresholds-grid">
               <div class="field-group">
-                <label for="rule-fwhm-max">FWHM máx. (&quot;)</label>
+                <label for="rule-fwhm-max" data-i18n="ruleFwhmLabel">FWHM máx. (&quot;)</label>
                 <input type="number" id="rule-fwhm-max" step="0.1" min="0.2">
-                <span class="field-hint">Rechazo automático &gt; 1.25× umbral.</span>
+                <span class="field-hint" data-i18n="ruleFwhmHint">Rechazo automático &gt; 1.25× umbral.</span>
               </div>
               <div class="field-group">
-                <label for="rule-ellip-max">Elipticidad máx. (e)</label>
+                <label for="rule-ellip-max" data-i18n="ruleEllipLabel">Elipticidad máx. (e)</label>
                 <input type="number" id="rule-ellip-max" step="0.01" min="0.01" max="0.95">
-                <span class="field-hint">e = 1 &minus; b/a. Rechazo &gt; 1.30× umbral.</span>
+                <span class="field-hint" data-i18n="ruleEllipHint">e = 1 &minus; b/a. Rechazo &gt; 1.30× umbral.</span>
               </div>
               <div class="field-group">
-                <label for="rule-bg-max">Fondo máx. (ADU)</label>
+                <label for="rule-bg-max" data-i18n="ruleBgLabel">Fondo máx. (ADU)</label>
                 <input type="number" id="rule-bg-max" step="50" min="100">
-                <span class="field-hint">Rechazo &gt; 1.40× umbral (cirros / Luna).</span>
+                <span class="field-hint" data-i18n="ruleBgHint">Rechazo &gt; 1.40× umbral (cirros / Luna).</span>
               </div>
               <div class="field-group">
-                <label for="rule-snr-min">SNR mín.</label>
+                <label for="rule-snr-min" data-i18n="ruleSnrLabel">SNR mín.</label>
                 <input type="number" id="rule-snr-min" step="1" min="1">
-                <span class="field-hint">Rechazo &lt; 0.70× umbral.</span>
+                <span class="field-hint" data-i18n="ruleSnrHint">Rechazo &lt; 0.70× umbral.</span>
               </div>
             </div>
           </fieldset>
@@ -102,46 +111,46 @@
         <!-- 2. AUDITORÍA DE SESIÓN -->
         <section id="sec-session" class="qc-section">
           <div class="section-header">
-            <h2>2. Auditoría de sesión (muestra de 20 exposiciones)</h2>
-            <span class="section-sub">Medir primero, juzgar según el perfil activo</span>
+            <h2 data-i18n="sec2Title">2. Auditoría de sesión (muestra de 20 exposiciones)</h2>
+            <span class="section-sub" data-i18n="sec2Sub">Medir primero, juzgar según el perfil activo</span>
           </div>
-          <p class="note">
+          <p class="note" data-i18n-html="sec2Note">
             Serie sintética de referencia (filtro L, 300 s por exposición) para inspeccionar cómo cambia la clasificación
             <code>PASS</code> / <code>CONDITIONAL</code> / <code>REJECT</code> al modificar el perfil científico o los umbrales.
             La columna <strong>Peso W<sub>i</sub></strong> es un factor relativo opcional para apilado y no sustituye las métricas individuales.
           </p>
 
-          <dl class="summary-ledger" aria-label="Resumen de la sesión evaluada">
+          <dl class="summary-ledger" aria-label="Resumen de la sesión evaluada" data-i18n-aria="summaryAria">
             <div class="summary-cell">
-              <dt>Aceptadas / Total</dt>
+              <dt data-i18n="statAccepted">Aceptadas / Total</dt>
               <dd id="stat-accepted-frames">--</dd>
             </div>
             <div class="summary-cell">
-              <dt>Integración válida</dt>
+              <dt data-i18n="statIntegration">Integración válida</dt>
               <dd id="stat-total-time">--</dd>
             </div>
             <div class="summary-cell">
-              <dt>FWHM medio (acept.)</dt>
+              <dt data-i18n="statMeanFwhm">FWHM medio (acept.)</dt>
               <dd id="stat-mean-fwhm">--</dd>
             </div>
             <div class="summary-cell">
-              <dt>Elipt. media (acept.)</dt>
+              <dt data-i18n="statMeanEllip">Elipt. media (acept.)</dt>
               <dd id="stat-mean-ellip">--</dd>
             </div>
             <div class="summary-cell">
-              <dt>Estados (P / C / R)</dt>
+              <dt data-i18n="statGrades">Estados (P / C / R)</dt>
               <dd id="stat-grade-breakdown">--</dd>
             </div>
           </dl>
 
           <div class="table-toolbar">
             <div class="table-toolbar-left">
-              <label for="grade-filter">Filtrar por estado:</label>
+              <label for="grade-filter" data-i18n="filterLabel">Filtrar por estado:</label>
               <select id="grade-filter">
-                <option value="ALL">Todas las exposiciones</option>
-                <option value="PASS">Solo PASS</option>
-                <option value="CONDITIONAL">Solo CONDITIONAL</option>
-                <option value="REJECT">Solo REJECT</option>
+                <option value="ALL" data-i18n="filterAll">Todas las exposiciones</option>
+                <option value="PASS" data-i18n="filterPass">Solo PASS</option>
+                <option value="CONDITIONAL" data-i18n="filterCond">Solo CONDITIONAL</option>
+                <option value="REJECT" data-i18n="filterReject">Solo REJECT</option>
               </select>
             </div>
             <span id="override-status" class="section-sub">Podés tildar o destildar manualmente cualquier exposición.</span>
@@ -151,18 +160,18 @@
             <table class="qc-table">
               <thead>
                 <tr>
-                  <th class="col-center" title="Incluir en integración">Inc.</th>
-                  <th>Exposición</th>
-                  <th>Hora</th>
-                  <th>Filtro</th>
-                  <th class="col-num">Airmass</th>
+                  <th class="col-center" title="Incluir en integración" data-i18n="thInc" data-i18n-title="thIncTitle">Inc.</th>
+                  <th data-i18n="thExposure">Exposición</th>
+                  <th data-i18n="thTime">Hora</th>
+                  <th data-i18n="thFilter">Filtro</th>
+                  <th class="col-num" data-i18n="thAirmass">Airmass</th>
                   <th class="col-num">FWHM (&quot;)</th>
-                  <th class="col-num">Elipt. (e)</th>
-                  <th class="col-num">Fondo (ADU)</th>
+                  <th class="col-num" data-i18n="thEllip">Elipt. (e)</th>
+                  <th class="col-num" data-i18n="thBg">Fondo (ADU)</th>
                   <th class="col-num">SNR</th>
-                  <th class="col-num">Peso W<sub>i</sub></th>
-                  <th>Estado QC</th>
-                  <th>Observaciones</th>
+                  <th class="col-num" data-i18n-html="thWeight">Peso W<sub>i</sub></th>
+                  <th data-i18n="thGrade">Estado QC</th>
+                  <th data-i18n="thNotes">Observaciones</th>
                 </tr>
               </thead>
               <tbody id="session-tbody"></tbody>
@@ -173,12 +182,12 @@
         <!-- 3. SERIE TEMPORAL -->
         <section id="sec-trend" class="qc-section">
           <div class="section-header">
-            <h2>3. Serie temporal: FWHM y elipticidad</h2>
-            <span class="section-sub">Evolución de seeing y guiado con líneas de umbral del perfil activo</span>
+            <h2 data-i18n="sec3Title">3. Serie temporal: FWHM y elipticidad</h2>
+            <span class="section-sub" data-i18n="sec3Sub">Evolución de seeing y guiado con líneas de umbral del perfil activo</span>
           </div>
           <div class="figure-frame">
-            <svg id="trend-svg" class="figure-svg" viewBox="0 0 880 280" role="img" aria-label="Serie temporal de FWHM y elipticidad a lo largo de la sesión"></svg>
-            <p class="figure-caption">
+            <svg id="trend-svg" class="figure-svg" viewBox="0 0 880 280" role="img" aria-label="Serie temporal de FWHM y elipticidad a lo largo de la sesión" data-i18n-aria="trendSvgAria"></svg>
+            <p class="figure-caption" data-i18n-html="sec3Caption">
               Línea continua: FWHM en segundos de arco (eje izquierdo). Línea punteada: elipticidad <i>e</i> = 1 &minus; <i>b</i>/<i>a</i> (eje derecho).
               Las horizontales marcan el umbral de advertencia y el límite de rechazo (1.25×) de FWHM del perfil seleccionado.
             </p>
@@ -188,25 +197,25 @@
         <!-- 4. PERFIL RADIAL PSF, FORMA Y MAD -->
         <section id="sec-psf" class="qc-section">
           <div class="section-header">
-            <h2>4. Modelo analítico de PSF, forma estelar y fondo MAD</h2>
-            <span class="section-sub">Cálculos determinísticos ejecutados con <code>js/qc-engine.js</code></span>
+            <h2 data-i18n="sec4Title">4. Modelo analítico de PSF, forma estelar y fondo MAD</h2>
+            <span class="section-sub" data-i18n-html="sec4Sub">Cálculos determinísticos ejecutados con <code>js/qc-engine.js</code></span>
           </div>
 
           <div class="psf-controls">
             <div class="field-group">
-              <label for="sim-seeing">FWHM de referencia (&quot; a 1&quot;/px)</label>
+              <label for="sim-seeing" data-i18n="simSeeingLabel">FWHM de referencia (&quot; a 1&quot;/px)</label>
               <div class="psf-slider-wrap">
                 <input type="range" id="sim-seeing" min="1.0" max="5.0" step="0.1" value="2.2">
                 <span id="sim-seeing-val" class="num">2.2&quot;</span>
               </div>
             </div>
             <div class="field-group">
-              <label for="sim-beta">Exponente Moffat (&beta;)</label>
+              <label for="sim-beta" data-i18n-html="simBetaLabel">Exponente Moffat (&beta;)</label>
               <select id="sim-beta">
-                <option value="2.5">2.5 (alas muy extendidas)</option>
-                <option value="3.5">3.5 (turbulencia moderada)</option>
-                <option value="4.765" selected>4.765 (Kolmogorov clásico)</option>
-                <option value="8.0">8.0 (próximo a Gaussiano)</option>
+                <option value="2.5" data-i18n="beta25">2.5 (alas muy extendidas)</option>
+                <option value="3.5" data-i18n="beta35">3.5 (turbulencia moderada)</option>
+                <option value="4.765" selected data-i18n="beta4765">4.765 (Kolmogorov clásico)</option>
+                <option value="8.0" data-i18n="beta80">8.0 (próximo a Gaussiano)</option>
               </select>
             </div>
             <div class="psf-readouts" aria-live="polite">
@@ -217,8 +226,8 @@
           </div>
 
           <div class="figure-frame">
-            <svg id="psf-svg" class="figure-svg" viewBox="0 0 880 260" role="img" aria-label="Comparación analítica entre perfil radial Moffat y Gaussiano de igual FWHM"></svg>
-            <p class="figure-caption">
+            <svg id="psf-svg" class="figure-svg" viewBox="0 0 880 260" role="img" aria-label="Comparación analítica entre perfil radial Moffat y Gaussiano de igual FWHM" data-i18n-aria="psfSvgAria"></svg>
+            <p class="figure-caption" data-i18n-html="sec4Caption">
               Comparación analítica exacta para <i>I</i><sub>0</sub> = 3500 ADU y fondo <i>B</i> = 500 ADU.
               A igual FWHM, el perfil Moffat (línea continua) conserva alas más extensas que el Gaussiano (línea punteada),
               reproduciendo la dispersión atmosférica Kolmogorov.
@@ -227,48 +236,48 @@
 
           <div class="calc-grid">
             <div class="calc-box">
-              <h3>Forma estelar: elipticidad vs. excentricidad</h3>
+              <h3 data-i18n="shapeTitle">Forma estelar: elipticidad vs. excentricidad</h3>
               <div class="calc-inputs">
                 <div class="field-group">
-                  <label for="shape-major">FWHM mayor <i>a</i> (px)</label>
+                  <label for="shape-major" data-i18n-html="shapeMajorLabel">FWHM mayor <i>a</i> (px)</label>
                   <input type="number" id="shape-major" value="3.0" step="0.1" min="0.1">
                 </div>
                 <div class="field-group">
-                  <label for="shape-minor">FWHM menor <i>b</i> (px)</label>
+                  <label for="shape-minor" data-i18n-html="shapeMinorLabel">FWHM menor <i>b</i> (px)</label>
                   <input type="number" id="shape-minor" value="2.7" step="0.1" min="0.1">
                 </div>
               </div>
               <dl class="calc-results">
-                <div><dt>Relación b/a</dt><dd id="out-axis-ratio">--</dd></div>
-                <div><dt>Elipticidad (e)</dt><dd id="out-ellipticity">--</dd></div>
-                <div><dt>Excentricidad (&epsilon;)</dt><dd id="out-eccentricity">--</dd></div>
+                <div><dt data-i18n="outRatioLabel">Relación b/a</dt><dd id="out-axis-ratio">--</dd></div>
+                <div><dt data-i18n="outEllipLabel">Elipticidad (e)</dt><dd id="out-ellipticity">--</dd></div>
+                <div><dt data-i18n-html="outEccLabel">Excentricidad (&epsilon;)</dt><dd id="out-eccentricity">--</dd></div>
               </dl>
             </div>
 
             <div class="calc-box">
-              <h3>Fondo robusto (MAD) y SNR puntual</h3>
+              <h3 data-i18n="bgTitle">Fondo robusto (MAD) y SNR puntual</h3>
               <div class="calc-inputs">
                 <div class="field-group" style="flex: 1 1 100%;">
-                  <label for="bg-samples">Muestra de píxeles de fondo (ADU, separados por coma)</label>
+                  <label for="bg-samples" data-i18n="bgSamplesLabel">Muestra de píxeles de fondo (ADU, separados por coma)</label>
                   <input type="text" id="bg-samples" value="100, 102, 98, 101, 99, 105, 95, 1000">
                 </div>
                 <div class="field-group">
-                  <label for="snr-peak">Pico <i>I</i><sub>pico</sub> (ADU)</label>
+                  <label for="snr-peak" data-i18n-html="snrPeakLabel">Pico <i>I</i><sub>pico</sub> (ADU)</label>
                   <input type="number" id="snr-peak" value="2500" step="50" min="0">
                 </div>
                 <div class="field-group">
-                  <label for="snr-gain">Ganancia (e<sup>&minus;</sup>/ADU)</label>
+                  <label for="snr-gain" data-i18n-html="snrGainLabel">Ganancia (e<sup>&minus;</sup>/ADU)</label>
                   <input type="number" id="snr-gain" value="1.0" step="0.1" min="0.05">
                 </div>
                 <div class="field-group">
-                  <label for="snr-read">Ruido lectura (e<sup>&minus;</sup>)</label>
+                  <label for="snr-read" data-i18n-html="snrReadLabel">Ruido lectura (e<sup>&minus;</sup>)</label>
                   <input type="number" id="snr-read" value="2.0" step="0.5" min="0">
                 </div>
               </div>
               <dl class="calc-results">
-                <div><dt>Mediana (B)</dt><dd id="out-bg-median">--</dd></div>
+                <div><dt data-i18n="outBgMedianLabel">Mediana (B)</dt><dd id="out-bg-median">--</dd></div>
                 <div><dt>MAD</dt><dd id="out-bg-mad">--</dd></div>
-                <div><dt>&sigma;<sub>robusto</sub></dt><dd id="out-bg-std">--</dd></div>
+                <div><dt data-i18n-html="outBgStdLabel">&sigma;<sub>robusto</sub></dt><dd id="out-bg-std">--</dd></div>
                 <div><dt>SNR</dt><dd id="out-snr">--</dd></div>
               </dl>
             </div>
@@ -278,39 +287,39 @@
         <!-- 5. REFERENCIA MATEMÁTICA Y CLI -->
         <section id="sec-reference" class="qc-section">
           <div class="section-header">
-            <h2>5. Referencia matemática y CLI de Python</h2>
-            <span class="section-sub">Definiciones exactas implementadas en el motor web y el paquete FITS</span>
+            <h2 data-i18n="sec5Title">5. Referencia matemática y CLI de Python</h2>
+            <span class="section-sub" data-i18n="sec5Sub">Definiciones exactas implementadas en el motor web y el paquete FITS</span>
           </div>
 
           <ul class="ref-list">
             <li>
-              <p class="ref-title">Estimador robusto de dispersión de fondo (MAD)</p>
-              <p class="note">Insensible a rayos cósmicos y estrellas saturadas; el factor 1.4826 equipara la escala a la desviación estándar normal.</p>
-              <div class="formula-line">&sigma;<sub>robusto</sub> = 1.4826 &middot; Mediana(|x<sub>i</sub> &minus; Mediana(X)|)</div>
+              <p class="ref-title" data-i18n="ref1Title">Estimador robusto de dispersión de fondo (MAD)</p>
+              <p class="note" data-i18n="ref1Note">Insensible a rayos cósmicos y estrellas saturadas; el factor 1.4826 equipara la escala a la desviación estándar normal.</p>
+              <div class="formula-line" data-i18n-html="ref1Formula">&sigma;<sub>robusto</sub> = 1.4826 &middot; Mediana(|x<sub>i</sub> &minus; Mediana(X)|)</div>
             </li>
             <li>
-              <p class="ref-title">Ancho a mitad de altura (FWHM) Gaussiano y Moffat</p>
+              <p class="ref-title" data-i18n="ref2Title">Ancho a mitad de altura (FWHM) Gaussiano y Moffat</p>
               <div class="formula-line">FWHM<sub>Gauss</sub> = 2&radic;(2 ln 2) &middot; &sigma; &approx; 2.35482 &middot; &sigma; &nbsp;&nbsp;|&nbsp;&nbsp; FWHM<sub>Moffat</sub> = 2&alpha; &radic;(2<sup>1/&beta;</sup> &minus; 1)</div>
             </li>
             <li>
-              <p class="ref-title">Convención de elipticidad frente a excentricidad</p>
-              <p class="note">Ambas miden elongación con semiejes <i>a</i> &ge; <i>b</i>, pero tienen distinta escala numérica y no deben intercambiarse en reglas.</p>
+              <p class="ref-title" data-i18n="ref3Title">Convención de elipticidad frente a excentricidad</p>
+              <p class="note" data-i18n-html="ref3Note">Ambas miden elongación con semiejes <i>a</i> &ge; <i>b</i>, pero tienen distinta escala numérica y no deben intercambiarse en reglas.</p>
               <div class="formula-line">e = 1 &minus; (b / a) &nbsp;&nbsp;|&nbsp;&nbsp; &epsilon; = &radic;(1 &minus; (b / a)<sup>2</sup>)</div>
             </li>
             <li>
-              <p class="ref-title">Relación señal/ruido (SNR) puntual</p>
-              <div class="formula-line">SNR = (I<sub>pico</sub> &minus; B) / &radic;((I<sub>pico</sub> &minus; B)/G + &sigma;<sub>B</sub><sup>2</sup> + (&sigma;<sub>lectura</sub> / G)<sup>2</sup>)</div>
+              <p class="ref-title" data-i18n="ref4Title">Relación señal/ruido (SNR) puntual</p>
+              <div class="formula-line" data-i18n-html="ref4Formula">SNR = (I<sub>pico</sub> &minus; B) / &radic;((I<sub>pico</sub> &minus; B)/G + &sigma;<sub>B</sub><sup>2</sup> + (&sigma;<sub>lectura</sub> / G)<sup>2</sup>)</div>
             </li>
             <li>
-              <p class="ref-title">Peso relativo opcional de apilado (<i>Stacking Weight</i>)</p>
-              <p class="note">Fórmula transparente y reproducible para ponderación de integración; nunca sustituye la evaluación por métrica individual.</p>
+              <p class="ref-title" data-i18n-html="ref5Title">Peso relativo opcional de apilado (<i>Stacking Weight</i>)</p>
+              <p class="note" data-i18n="ref5Note">Fórmula transparente y reproducible para ponderación de integración; nunca sustituye la evaluación por métrica individual.</p>
               <div class="formula-line">W<sub>i</sub> = 0.45 &middot; (FWHM<sub>min</sub> / FWHM<sub>i</sub>)<sup>2</sup> + 0.35 &middot; ((1 &minus; e<sub>i</sub>) / (1 &minus; e<sub>min</sub>)) + 0.20 &middot; (SNR<sub>i</sub> / SNR<sub>max</sub>)</div>
             </li>
           </ul>
 
           <details class="tech-details" open>
-            <summary>Uso del motor Python sobre archivos FITS reales (CLI)</summary>
-            <p class="note" style="margin-top: 8px;">
+            <summary data-i18n="cliSummary">Uso del motor Python sobre archivos FITS reales (CLI)</summary>
+            <p class="note" style="margin-top: 8px;" data-i18n-html="cliNote">
               Esta página ejecuta el módulo analítico de reglas y perfiles en el navegador. Para auditar archivos <code>.fits</code> reales
               (integridad HDU, checksums, WCS roundtrip, fondo por sigma-clipping, PSF con Photutils y base SQLite de tendencias), usá la CLI Python del repositorio:
             </p>
@@ -326,12 +335,12 @@ uv run pytest</pre>
     </div>
 
     <footer class="site-footer">
-      <p>
+      <p data-i18n-html="footerPrimary">
         <strong>astro-qc</strong> — Obra original dedicada al dominio público bajo
         <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">Public Domain — CC0 1.0 Universal</a>
         (<a href="LICENSE">texto legal completo</a>).
       </p>
-      <p>
+      <p data-i18n="footerSecondary">
         Las dependencias externas del paquete Python (Astropy, Photutils, SciPy, NumPy, Pydantic, etc.) conservan sus licencias originales.
       </p>
     </footer>

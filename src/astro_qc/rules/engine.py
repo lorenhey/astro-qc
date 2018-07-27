@@ -1,3 +1,5 @@
+"""Motor de reglas y perfiles de calidad científica / Scientific quality rules and profile engine."""
+
 import yaml
 from pathlib import Path
 from typing import Dict, List, Any
@@ -22,7 +24,7 @@ def evaluate_qc(qc_result: QCResult, profile: QualityProfile) -> QCResult:
                 rule=rule,
                 metric_value=None,
                 status=QCGrade.NOT_EVALUABLE,
-                reason=f"Metric {rule.metric_id} not available in QC Result"
+                reason=f"Métrica {rule.metric_id} no disponible en el resultado de QC / Metric {rule.metric_id} not available in QC Result"
             ))
             # NOT_EVALUABLE doesn't necessarily fail the image, but we record it.
             if worst_grade == QCGrade.PASS:
@@ -36,7 +38,7 @@ def evaluate_qc(qc_result: QCResult, profile: QualityProfile) -> QCResult:
                 rule=rule,
                 metric_value=None,
                 status=QCGrade.NOT_EVALUABLE,
-                reason=f"Metric {rule.metric_id} is None"
+                reason=f"La métrica {rule.metric_id} es nula / Metric {rule.metric_id} is None"
             ))
             continue
             
@@ -54,7 +56,7 @@ def evaluate_qc(qc_result: QCResult, profile: QualityProfile) -> QCResult:
             
         if passed:
             status = QCGrade.PASS
-            reason = f"Passed: {val} {rule.operator} {rule.threshold_value}"
+            reason = f"Aprobada / Passed: {val} {rule.operator} {rule.threshold_value}"
         else:
             if rule.severity == RuleSeverity.FAIL:
                 status = QCGrade.FAIL
@@ -68,7 +70,7 @@ def evaluate_qc(qc_result: QCResult, profile: QualityProfile) -> QCResult:
                 if worst_grade == QCGrade.PASS:
                     worst_grade = QCGrade.WARNING
                     
-            reason = f"Failed: {val} {rule.operator} {rule.threshold_value}"
+            reason = f"Fallida / Failed: {val} {rule.operator} {rule.threshold_value}"
             
         results.append(RuleResult(
             rule=rule,
@@ -89,7 +91,7 @@ def evaluate_qc(qc_result: QCResult, profile: QualityProfile) -> QCResult:
 def get_default_profile() -> QualityProfile:
     return QualityProfile(
         name="default",
-        description="Default conservative QC profile",
+        description="Perfil de QC conservador por defecto / Default conservative QC profile",
         rules=[
             Rule(
                 id="default.psf.fwhm_max",
@@ -97,7 +99,7 @@ def get_default_profile() -> QualityProfile:
                 operator="<",
                 threshold_value=10.0,
                 severity=RuleSeverity.WARNING,
-                description="FWHM should be reasonable"
+                description="El FWHM debe mantenerse en un rango razonable / FWHM should be reasonable"
             ),
             Rule(
                 id="default.psf.ellipticity_max",
@@ -105,7 +107,7 @@ def get_default_profile() -> QualityProfile:
                 operator="<",
                 threshold_value=0.5,
                 severity=RuleSeverity.WARNING,
-                description="Stars should not be highly elliptical"
+                description="Las estrellas no deben presentar elipticidad elevada / Stars should not be highly elliptical"
             ),
             Rule(
                 id="default.artifacts.saturation",
@@ -113,7 +115,7 @@ def get_default_profile() -> QualityProfile:
                 operator="<",
                 threshold_value=0.05,
                 severity=RuleSeverity.WARNING,
-                description="Saturated pixels should be less than 5%"
+                description="Los píxeles saturados deben ser menores al 5% / Saturated pixels should be less than 5%"
             ),
             Rule(
                 id="default.astrometry.has_wcs",
@@ -121,7 +123,7 @@ def get_default_profile() -> QualityProfile:
                 operator="==",
                 threshold_value=True,
                 severity=RuleSeverity.CONDITIONAL,
-                description="A valid WCS should be present"
+                description="Debe existir un WCS válido / A valid WCS should be present"
             )
         ]
     )

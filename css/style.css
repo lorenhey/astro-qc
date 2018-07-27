@@ -209,13 +209,15 @@ pre,
   gap: 12px 16px;
 }
 
-/* Selector de tema Sistema / Oscuro / Claro */
+/* Selectores de idioma (ES / EN) y tema (Sistema / Oscuro / Claro) */
+.lang-toggle,
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--btn-border);
 }
 
+.lang-toggle button,
 .theme-toggle button {
   appearance: none;
   border: 0;
@@ -229,20 +231,29 @@ pre,
   line-height: 1.3;
 }
 
+.lang-toggle button {
+  font-family: var(--font-mono);
+  padding: 4px 8px;
+}
+
+.lang-toggle button:last-child,
 .theme-toggle button:last-child {
   border-right: 0;
 }
 
+.lang-toggle button:hover,
 .theme-toggle button:hover {
   background: var(--bg-hover);
 }
 
+.lang-toggle button[aria-pressed="true"],
 .theme-toggle button[aria-pressed="true"] {
   background: var(--btn-active-bg);
   color: var(--btn-active-fg);
   font-weight: 700;
 }
 
+.lang-toggle button:focus-visible,
 .theme-toggle button:focus-visible,
 button:focus-visible,
 input:focus-visible,

@@ -1,3 +1,5 @@
+"""Modelos de datos Pydantic para resultados, métricas y reglas de QC / Pydantic data models for QC results, metrics, and rules."""
+
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
